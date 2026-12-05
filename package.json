@@ -5,6 +5,9 @@
   "description": "RProbe — 纯前端虚拟云服务器探针，零后端，随机生成节点与实时监控数据",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
