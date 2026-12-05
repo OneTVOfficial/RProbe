@@ -68,12 +68,39 @@ vercel --prod   # 正式部署到生产环境
 
 ## 绑定自定义域名
 
-1. Vercel 项目 → **Settings → Domains**
-2. 输入你的域名（如 `probe.example.com`），点击 **Add**
-3. 按提示在你的域名服务商处添加一条 DNS 记录：
-   - 子域名：类型 `CNAME`，指向 `cname.vercel-dns.com`
-   - 根域名：类型 `A`，指向 `76.76.21.21`
-4. 等待 DNS 生效（通常几分钟），HTTPS 证书会自动签发
+1. Vercel 项目 → **Settings → Domains** → **Add Domain**，输入域名后点 **Add**
+   - 填根域名 `example.com` 时，Vercel 会询问是否一并添加 `www.example.com`，建议同意（自动 301 重定向）
+2. 页面会给出**该项目专属**的记录值，去你的域名服务商（阿里云万网、腾讯云、Namesilo、Cloudflare 等）DNS 解析页面添加：
+
+   | 绑定的域名 | 记录类型 | Name | Value |
+   | --- | --- | --- | --- |
+   | 根域名 `example.com` | `A` | `@` | 页面显示的 IP（常见 `76.76.21.21`，新项目也可能是 `216.198.79.1`） |
+   | 子域名 `probe.example.com` | `CNAME` | `probe` | 页面显示的项目专属地址（形如 `xxxx.vercel-dns-017.com`） |
+   | 域名已被其他 Vercel 账号使用 | `TXT` | `_vercel` | 页面显示的验证串 |
+
+   **务必以 Domains 页面显示的值为准**，Vercel 按项目分配记录值，不要照抄网上的通用值。
+3. TTL 保持默认（60 秒），等待生效，通常 5~30 分钟。域名状态从 `Invalid Configuration` 变为绿色对勾的 `Valid Configuration` 即成功，HTTPS 证书自动签发。
+
+注意事项：
+
+- **Cloudflare 托管的域名**请把橙色云朵改为灰色（DNS only），否则可能出现证书签发失败或重定向循环
+- 同一主机名不要同时存在 A 和 CNAME 记录；不要添加指向 Vercel 的 `AAAA` 记录（Vercel 不支持 IPv6）
+- 若域名配置过 `CAA` 记录，需包含 `0 issue "letsencrypt.org"`
+- 绑定域名不影响原有的 `*.vercel.app` 地址，也**不需要重新部署**
+
+自查方式（PowerShell）：
+
+```powershell
+Resolve-DnsName probe.example.com -Type CNAME   # 子域名
+Resolve-DnsName example.com -Type A             # 根域名
+```
+
+或使用 Vercel CLI（需 54.15.1 及以上）直接诊断：
+
+```bash
+vercel domains verify probe.example.com --project r-probe
+```
+
 
 ## 后续更新
 
