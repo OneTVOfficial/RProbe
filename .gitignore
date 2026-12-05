@@ -11,3 +11,6 @@ dist-ssr
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# WorkBuddy 本地工作记忆
+.workbuddy/
