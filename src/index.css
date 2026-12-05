@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", "Roboto Mono", Menlo,
+    Consolas, monospace;
+
+  /* 语义色：遵循中国市场惯例 —— 红涨 / 绿跌，此处用于上行(红) / 下行(绿) */
+  --color-up: #f43f5e;
+  --color-down: #10b981;
+  --color-accent: #38bdf8;
+}
+
+:root {
+  --rp-bg: #06080f;
+  --rp-surface: #0b1120;
+  --rp-text: #e2e8f0;
+  --rp-muted: #94a3b8;
+  --rp-border: rgba(148, 163, 184, 0.14);
+  --rp-up: #f43f5e;
+  --rp-down: #10b981;
+  --rp-accent: #38bdf8;
+  --rp-violet: #a855f7;
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: var(--rp-bg);
+  color: var(--rp-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  /* clip 不会创建滚动容器，避免破坏 position: sticky */
+  overflow-x: clip;
+}
+
+/* —— 背景氛围 —— */
+.rp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(820px 520px at 88% -4%, rgba(168, 85, 247, 0.15), transparent 60%),
+    radial-gradient(1100px 700px at 50% 108%, rgba(99, 102, 241, 0.12), transparent 65%),
+    var(--rp-bg);
+}
+
+.rp-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 20%, #000 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 20%, #000 20%, transparent 80%);
+}
+
+/* —— 玻璃卡片 —— */
+.rp-card {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(17, 25, 46, 0.82), rgba(9, 14, 28, 0.82)) padding-box,
+    linear-gradient(140deg, rgba(148, 163, 184, 0.24), rgba(148, 163, 184, 0.05) 45%, rgba(56, 189, 248, 0.16))
+      border-box;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease;
+}
+
+.rp-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px -18px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(56, 189, 248, 0.16),
+    0 0 44px -20px rgba(56, 189, 248, 0.55);
+}
+
+.rp-card-active {
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.55),
+    0 0 54px -18px rgba(56, 189, 248, 0.75);
+}
+
+/* —— 渐变文字 —— */
+.rp-gradient-text {
+  background: linear-gradient(100deg, #e0f2fe 0%, #7dd3fc 30%, #a5b4fc 62%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* —— 进度条 —— */
+.rp-bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.rp-bar-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-100%);
+  animation: rp-shimmer 2.8s infinite;
+}
+
+/* —— 动画 —— */
+@keyframes rp-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes rp-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes rp-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes rp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rp-fade-up {
+  animation: rp-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rp-status-dot {
+  animation: rp-pulse 2s ease-in-out infinite;
+}
+
+.rp-map-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rp-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes rp-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.rp-dash-flow {
+  stroke-dasharray: 5 9;
+  animation: rp-dash 1.1s linear infinite;
+}
+
+/* —— 滚动条 —— */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
